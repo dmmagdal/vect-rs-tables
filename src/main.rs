@@ -6,7 +6,6 @@ use arrow_schema::{DataType, Field, Schema};
 use lancedb::connection::Connection;
 use lancedb::Table;
 use lancedb::connect;
-// use lancedb::distance::DistanceType;
 use lancedb::DistanceType; 
 use lancedb::query::{ExecutableQuery, QueryBase};
 use lance_arrow::FixedSizeListArrayExt;
@@ -127,100 +126,3 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Workflow complete!");
     Ok(())
 }
-
-// async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//     // 0. Setup Connection
-//     let uri = "data/sample-lancedb";
-//     let conn = connect(uri).execute().await?;
-
-//     // 1. Define a new table
-//     let table_name = "documents_table";
-//     let dims = 3;
-//     let schema = Arc::new(Schema::new(vec![
-//         Field::new("id", DataType::Utf8, false),
-//         Field::new("text", DataType::Utf8, false),
-//         Field::new("vector", DataType::FixedSizeList(
-//             Arc::new(Field::new("item", DataType::Float32, true)),
-//             dims
-//         ), false),
-//     ]));
-
-//     // Initialize empty table
-//     let batches = RecordBatchIterator::new(vec![], schema.clone());
-//     let table = conn.create_table(table_name, Box::new(batches))
-//         .execute()
-//         .await?;
-//     println!("Created table: {}", table_name);
-
-//     // 2. Get list of tables
-//     let tables = conn.table_names().execute().await?;
-//     println!("Current tables in DB: {:?}", tables);
-
-//     // 3. Dummy Data: HashMap<ID, (Text, Embedding)>
-//     let mut dummy_data = HashMap::new();
-//     dummy_data.insert("doc_1".to_string(), ("Hello world".to_string(), vec![1.0, 0.2, 0.1]));
-//     dummy_data.insert("doc_2".to_string(), ("LanceDB is fast".to_string(), vec![0.1, 0.9, 0.8]));
-
-//     // 4. Add/Update (Upsert) Logic
-//     let ids = StringArray::from_iter_values(dummy_data.keys());
-//     let texts = StringArray::from_iter_values(dummy_data.values().map(|v| &v.0));
-//     let flat_vecs: Vec<f32> = dummy_data.values().flat_map(|v| v.1.clone()).collect();
-//     // let vectors = FixedSizeListArray::try_new_from_values(Float32Array::from(flat_vecs), dims)?;
-//     let vectors = FixedSizeListArray::try_new_from_values(Float32Array::from(flat_vecs), dims)?;
-
-//     let batch = RecordBatch::try_new(
-//         schema.clone(),
-//         vec![Arc::new(ids), Arc::new(texts), Arc::new(vectors)]
-//     )?;
-
-//     println!("Upserting data...");
-//     // table.merge_insert(&["id"])
-//     //     .when_matched_update_all(None)
-//     //     .when_not_matched_insert_all()
-//     //     .execute(Box::new(RecordBatchIterator::new(vec![Ok(batch)], schema.clone())))
-//     //     .await?;
-//     // Ensure table is not a &Table if you are in main. 
-//     // If you are in a function like `upsert_data(table: &Table...)`, 
-//     // the builder chain needs to be handled carefully:
-
-//     let mut upsert_builder = table.merge_insert(&["id"]);
-//     upsert_builder
-//         .when_matched_update_all(None)
-//         .when_not_matched_insert_all();
-
-//     upsert_builder
-//         .execute(Box::new(RecordBatchIterator::new(vec![Ok(batch)], schema.clone())))
-//         .await?;
-
-//     // 5. Query the table
-//     println!("Querying for nearest neighbor to [0.1, 0.8, 0.9]...");
-//     let query_vec = vec![0.1, 0.8, 0.9];
-//     // let mut results = table
-//     //     .vector_search(query_vec)?
-//     //     .distance_type(DistanceType::L2)
-//     //     .limit(1)
-//     //     .execute()
-//     //     .await?;
-//     let mut results = table
-//         .vector_search(query_vec)?
-//         .distance_type(DistanceType::L2)
-//         .limit(1) // Requires 'use lancedb::query::QueryBase'
-//         .execute() // This returns the stream
-//         .await?;
-
-//     // In a real app, you'd iterate through the stream of RecordBatches
-//     use futures::StreamExt;
-//     if let Some(batch) = results.next().await {
-//         let b = batch?;
-//         println!("Top Result Batch: {:?}", b);
-//     }
-
-//     // 6. Cleanup: Remove the table
-//     println!("Deleting table...");
-//     conn.drop_table(table_name).await?;
-    
-//     let final_tables = conn.table_names().execute().await?;
-//     println!("Final tables in DB: {:?}", final_tables);
-
-//     Ok(())
-// }
